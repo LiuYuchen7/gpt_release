@@ -4,6 +4,7 @@ import {homedir} from 'node:os';
 import {randomUUID} from 'node:crypto';
 import {DEFAULT,extract,localTime,proposalFromModel} from './logic.js';
 import {detectors} from './plugins/registry.js';
+import {registerPanel} from './panel.js';
 
 export const name='taskdesk';
 export const inject=['tools','sessions'];
@@ -13,7 +14,7 @@ const seen=path.join(dir,'seen');
 const configFile=path.join(dir,'capture.json');
 const statusFile=path.join(dir,'plugin-status.json');
 const valid=/^[0-9a-f]{64}\.json$/;
-const stat={version:'1.1.0',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
+const stat={version:'1.2.0',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
 
 function write(file,payload){
   const tmp=path.join(path.dirname(file),randomUUID()+'.tmp');
@@ -81,6 +82,10 @@ export function apply(ctx){
     return;
   }
   ctx.on('session/event',receive);
+  // Optional in headless profiles. DSH owns authentication and route lifetime.
+  ctx.inject?.(['connection'], web => {
+    if (web.connection.fetch?.register) registerPanel(web,{dir,config,write,stat,detectors});
+  });
   ctx.tools.register({
     name:'taskdesk_propose',
     description:'仅在用户明确要求整理本次对话中的待办并加入候选时使用。归纳当前对话里仍未解决的工作。每次一项，排除假设、示例、已完成和标记不记录的消息，只把简短候选交由本人审核，不会创建正式任务。未知字段留空，禁止猜测日期和人名。暂停识别时不可用。',

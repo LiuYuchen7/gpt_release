@@ -12,6 +12,7 @@ plugin-status.json
 *.log
 *.tmp
 *.tgz
+!dist/dsh-taskdesk-1.2.0.tgz
 .env
 .env.*
 *.pem

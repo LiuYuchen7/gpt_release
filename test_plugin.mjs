@@ -18,6 +18,7 @@ assert.equal(parse('明天下午3点催张三回传日志')[0].task.follow,'2026
 assert.equal(parse('我来排查 BMC 温度异常，下周二跟进')[0].task.follow,'2026-12-29 09:00');
 assert.equal(parse('小王负责自测，明天下午再问')[0].task.owner,'小王');
 assert.equal(parse('我来确认版本')[0].task.owner,'自己');
+assert.equal(parse('我来跟进会议纪要')[0].task.owner,'自己');
 assert.equal(parse('待办：更新周报')[0].task.follow,'');
 assert.equal(parse('明天10:00催张三回传日志；周五交付版本').length,2);
 assert.equal(parse('我来复测，2027-02-29前交付')[0].task.due,'');

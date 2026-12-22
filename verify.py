@@ -11,15 +11,19 @@ ROOT=Path(__file__).resolve().parent
 def run():
     with tempfile.TemporaryDirectory(prefix='TaskDesk 插件 ',dir=ROOT) as tmp:
         work=Path(tmp)
-        for name in ['desk.py','tasks.py','review.py','setup_plugin.py','test_plugin.mjs','verify.py']:
+        for name in ['desk.py','tasks.py','review.py','setup_plugin.py','test_plugin.mjs','test_panel.mjs','verify.py']:
             shutil.copyfile(ROOT/name,work/name)
         shutil.copytree(ROOT/'plugins',work/'plugins')
-        for name in ['package.json','index.js','logic.js','cordis.patch.yml']:
+        for name in ['package.json','index.js','logic.js','panel.js','client.js','cordis.patch.yml']:
             shutil.copyfile(ROOT/name,work/name)
         os.environ['TASKDESK_DATA_DIR']=str(work/'data')
         (work/'.test-sandbox').touch()
         node=shutil.which('node')
-        if node:subprocess.run([node,'test_plugin.mjs'],cwd=work,check=True)
+        if node:
+            subprocess.run([node,'test_plugin.mjs'],cwd=work,check=True)
+            if subprocess.run([node,'-e',"require('node:sqlite')"],cwd=work,capture_output=True).returncode==0:
+                subprocess.run([node,'test_panel.mjs'],cwd=work,check=True)
+            else:print('当前 Node.js 缺少内置 SQLite，跳过内嵌面板测试。',flush=True)
         else:print('未找到独立 Node.js，跳过模拟 DSH 事件。其余自检继续。',flush=True)
         subprocess.run([sys.executable,'-X','utf8','-B',str(work/'verify.py'),'--child'],cwd=work,check=True)
 
@@ -34,6 +38,17 @@ def local():
     messagebox.askyesno=lambda *a,**kw:True
     r=tk.Tk()
     r.withdraw()
+    embedded=ROOT/'panel-store'/'tasks.sqlite3'
+    if embedded.is_file():
+        panel_db=db.connect(embedded)
+        try:
+            saved=db.records(panel_db)
+            assert len(saved)==2
+            completed=next(t for t in saved if t['status']=='已完成')
+            assert completed['owner']=='小刘' and len(db.history(panel_db,completed['id']))==2
+            assert not review.Queue(panel_db,embedded.parent).items()
+        finally:panel_db.close()
+        print('OK  Windows board reads embedded reviews and revision history')
     c=db.connect()
     b=desk.Board(r,c,False)
     v=b.review

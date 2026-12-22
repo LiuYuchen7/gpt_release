@@ -1,17 +1,27 @@
 {
   "name": "dsh-taskdesk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "private": true,
-  "description": "从 DSH 新对话中提取工作待办，保存在本机等待确认。",
+  "description": "在 DSH 侧栏审核对话待办，设置负责人、跟进时间和截止日期。任务保存在本机。",
   "type": "module",
   "main": "./index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./package.json": "./package.json"
+  },
   "files": [
     "index.js",
+    "client.js",
+    "panel.js",
     "logic.js",
     "plugins",
     "cordis.patch.yml"
   ],
   "dsh": {
+    "client": {
+      "platform": "web"
+    },
     "bundle": {
       "patch": "./cordis.patch.yml"
     }

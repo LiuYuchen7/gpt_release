@@ -80,6 +80,7 @@ function dates(text,ref){
   return {due,follow,notes:[...new Set(notes)].join('，')};
 }
 function person(s){
+  if(/我(?:来|会|负责|要|需要)跟进(?:会议|项目|问题|需求|进度|测试|版本|发布|联调|验收|报告|日志)/u.test(s))return '自己';
   const patterns=[
     /由\s*([\p{Script=Han}]{2,4}|[A-Za-z][\w.-]{1,17})\s*负责/u,
     /[@＠]([\p{L}0-9_.-]{1,18})(?:\s|，|,|$)/u,
