@@ -14,7 +14,7 @@ const seen=path.join(dir,'seen');
 const configFile=path.join(dir,'capture.json');
 const statusFile=path.join(dir,'plugin-status.json');
 const valid=/^[0-9a-f]{64}\.json$/;
-const stat={version:'1.2.1',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
+const stat={version:'2.0.0',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
 
 function write(file,payload){
   const tmp=path.join(path.dirname(file),randomUUID()+'.tmp');
@@ -68,6 +68,7 @@ function receive(_session,event){
     const at=typeof event.time==='number'?new Date(event.time):new Date();
     stat.checked++;
     stat.last=localTime(new Date());
+    cfg.track=human&&fs.existsSync(path.join(dir,'tasks.sqlite3'));
     const found=extract(raw,human?'user':'assistant',at,cfg,detectors,id=>report('规则失败 '+id));
     for(const item of found)deliver(item);
     record();
@@ -88,8 +89,9 @@ export function apply(ctx){
   });
   ctx.tools.register({
     name:'taskdesk_propose',
-    description:'仅在用户明确要求整理本次对话中的待办并加入候选时使用。归纳当前对话里仍未解决的工作。每次一项，排除假设、示例、已完成和标记不记录的消息，只把简短候选交由本人审核，不会创建正式任务。未知字段留空，禁止猜测日期和人名。暂停识别时不可用。',
+    description:'仅在用户明确要求整理待办或更新指定任务时使用。若用户明确给出任务编号，填写 relatedId 并在 title 概括最新进展，包括已完成的结果，等待审核。其他情况不要填编号。新建待办时归纳当前对话里仍未解决的工作。每次一项，排除假设、示例、已完成和标记不记录的消息，只把简短候选交由本人审核，不会创建正式任务。未知字段留空，禁止猜测日期和人名。暂停识别时不可用。',
     parameters:{type:'object',additionalProperties:false,required:['title'],properties:{
+      relatedId:{type:'integer',minimum:1,description:'用户明确给出的原任务编号，不得猜测'},
       title:{type:'string',description:'简短准确的可执行任务，最多 240 字'},
       owner:{type:'string',description:'负责人姓名。本人写自己，未知留空'},
       follow:{type:'string',description:'下次跟进 YYYY-MM-DD HH:MM，未知留空'},
@@ -98,7 +100,10 @@ export function apply(ctx){
     output:{schema:{type:'string'},render:(_args,value)=>[{type:'text',text:value}]},
     async execute(args){
       if(!config().enabled)throw new Error('对话识别已暂停。');
-      const item=proposalFromModel(args,new Date()), old=stat.proposed;
+      const linked=args.relatedId!==undefined;
+      if(linked&&(!Number.isSafeInteger(args.relatedId)||args.relatedId<1||typeof args.title!=='string'))throw Error('请核对原任务编号');
+      const item=proposalFromModel(linked?{...args,title:'#'+args.relatedId+' '+args.title}:args,new Date()), old=stat.proposed;
+      if(linked)item.reason='模型整理进展';
       deliver(item);
       record();
       return stat.proposed===old?'同日已有相同候选，本次未重复添加。':'已加入本机待确认清单，尚未创建正式任务。';

@@ -147,6 +147,55 @@ function makeStyles(){return `
  color-scheme:dark;--surface:#1b2028;--soft:#141921;--line:#343d4d;--ink:#eef2f9;--sub:#a2b1c5;--blue:#96b8ff;
  --tint:#1d3051;--ok:#73d7ba;--bad:#ff939d;--warning:#f4bf78}
 
+.td-root .vnav{display:flex;gap:6px;overflow:auto;padding:14px 0;flex:none}
+.td-root .vnav .td-btn{padding:0 14px}
+.td-root .td-tabs{margin-top:0}
+.td-root .workspace{flex:1;min-height:370px;overflow:auto;scrollbar-width:thin}
+.workspace .metrics,.workspace .lanes,.workspace .overview{display:grid;gap:12px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.td-root .metrics button,.td-root .overview section,.td-root .sheet,.td-root .schedule,.td-root .cal,.td-root .workcard{
+ background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:18px;text-align:left;color:var(--sub)}
+.td-root .metrics button:hover,.td-root .workcard:hover{border-color:var(--blue)}
+.td-root .metrics button:first-child{background:#15443d;color:#bfe5d7}
+.metrics button b{display:block;font-size:30px;color:var(--ink);font-weight:600;margin-top:8px}
+.metrics button:first-child b{color:#f0ffd9}
+.workspace .urgent{color:var(--bad)}
+.workspace .overview{grid-template-columns:1.5fr 1fr;margin-top:16px}
+.workspace h2,.workspace strong{color:var(--ink)}
+.workspace h2{margin:0 0 12px}
+.td-root .focusrow{display:flex;align-items:center;text-align:left;gap:12px;width:100%;padding:16px 0;border-top:1px solid var(--line)}
+.focusrow span:nth-child(2){flex:1;color:var(--ink);font-weight:600;overflow-wrap:anywhere}
+.focusrow small{display:block;margin-top:7px}
+.workspace .bars{display:flex;height:120px;align-items:end;justify-content:space-around;margin:0 0 24px;font-size:11px}
+.bars div{text-align:center}
+.bars i{display:block;background:var(--blue);width:18px;border-radius:4px;margin:6px auto}
+.workspace .filters{flex-wrap:wrap;margin-bottom:14px}
+.td-root .workspace select,.workspace input[type=search]{border-radius:7px;padding:8px;background:var(--surface);border:1px solid var(--line);font-size:13px}
+.workspace .sheet{overflow:auto;padding:10px}
+.workspace table{border-collapse:collapse;width:100%;white-space:nowrap;font-size:13px}
+.workspace td{border-top:1px solid var(--line);padding:13px 8px;color:var(--ink)}
+.workspace td button{text-align:left;min-width:180px;max-width:360px;white-space:normal;overflow-wrap:anywhere}
+.td-root .workspace .rank{font:600 12px/1.5 monospace;padding:3px 7px;background:var(--tint);border:0;border-radius:6px;color:var(--blue)}
+.td-root .workspace .P0{background:#ffe6e3;color:#a12c26}
+.td-root .workspace .P1{background:#fff0ce;color:#8c5411}
+.td-root .workspace .P3{background:var(--soft);color:var(--sub)}
+.workspace .lanes{grid-template-columns:repeat(5,minmax(196px,1fr));overflow:auto;min-height:300px}
+.lanes section{background:var(--line);border-radius:12px;padding:12px}
+.td-root button.workcard{display:block;width:100%;padding:14px;margin-top:10px;overflow-wrap:anywhere}
+.workcard strong{display:block;margin:11px 0;font-size:14px}
+.td-root .cal{display:grid;grid-template-columns:repeat(7,minmax(95px,1fr));overflow:auto;padding:12px;margin-top:14px}
+.cal>div,.cal>small{padding:8px;min-width:0}
+.cal>div{min-height:82px;border-top:1px solid var(--line)}
+.cal .now{background:var(--tint);font-weight:bold}
+.cal .muted{opacity:.6}
+.td-root .cal button{display:block;max-width:100%;overflow:hidden;white-space:nowrap;text-overflow:ellipsis;font-size:12px;background:var(--soft);padding:4px;margin-top:4px;border-radius:4px}
+.td-root .schedule button{display:grid;grid-template-columns:30% 1fr 92px;gap:14px;width:100%;align-items:center;padding:16px 0;border-top:1px solid var(--line);font-size:13px;text-align:left}
+.schedule button span{overflow-wrap:anywhere}
+.schedule button div{height:12px;background:var(--soft);position:relative;border-radius:4px}
+.schedule i,.schedule em{position:absolute;height:100%;border-radius:4px}
+.schedule em{width:1px;top:-9px;height:30px;background:#de9b4d}
+.schedule .td-flex{margin-bottom:16px}
+.workspace .quiet{padding:24px 0;text-align:center;color:var(--sub)}
+@container td (max-width:740px){.workspace .overview{grid-template-columns:1fr}.workspace .metrics{grid-template-columns:repeat(3,1fr);gap:6px}.td-root .metrics button{font-size:12px;padding:12px}.metrics button b{font-size:21px}.td-root .vnav .td-btn{padding-inline:10px}.td-root .schedule button{gap:6px}}
 /* Ink and jade workspace */
 .td-root{--blue:#116b5d;--accent:#116b5d;--ink:#162f2b;--sub:#617671;--soft:#f4f7f5;--line:#dfe7e3;--tint:#e4f3ed;
  background:var(--soft);padding:clamp(10px,2%,25px);gap:0;font-family:"Inter","PingFang SC","Microsoft YaHei UI",sans-serif}
@@ -240,10 +289,10 @@ window.__ModuleLoader__.load({
     }
     const btn=(label,onClick,cls='',glyph,props={})=>h('button',{type:'button',className:'td-btn '+cls,onClick,...props},
       glyph&&icon(glyph),label);
-    const fields=['title','owner','status','follow','due','step','source'];
+    const fields=['project','priority','title','owner','status','follow','due','step','source'];
     const states=['待整理','进行中','等反馈','已完成','已取消'];
     const tabs=[['inbox','待确认'],['focus','今日跟进'],['tasks','全部未结'],['done','已归档']];
-    const blank={title:'',owner:'',status:'待整理',follow:'',due:'',step:'',source:'任务台'};
+    const blank={project:'',priority:'P2',title:'',owner:'',status:'待整理',follow:'',due:'',step:'',source:'任务台'};
     const clean=t=>Object.fromEntries(fields.map(k=>[k,t[k]||'']));
     const closed=t=>states.slice(3).includes(t.status);
     const visibleDate=(d,today)=>d?(d.slice(0,10)===today?'今天':d.slice(0,4)===today.slice(0,4)?d.slice(5,10).replace('-','/'):d.slice(0,10))+d.slice(10):'';
@@ -290,8 +339,80 @@ window.__ModuleLoader__.load({
         error&&h('div',{role:'alert',className:'td-error'},error),
         h('div',{className:'td-foot'},btn('取消',cancel),btn('保存设置',()=>save({action:'settings',before,config:{...cfg,words:words.split(/[,，\n]/).map(s=>s.trim()).filter(Boolean)}}),'primary','tick',{disabled:busy})));
     }
+    const modes=['工作台','列表','看板','日历','时间轴'];
+    const shift=(day,n)=>{const d=new Date(day+'T12:00:00Z');d.setUTCDate(d.getUTCDate()+n);return d.toISOString().slice(0,10);};
+    function Workspace({view,data,open,commit,go,busy,preset}){
+      const [q,search]=state(''),[project,setProject]=state(''),[filter,setFilter]=state(preset),[sort,order]=state('priority');
+      const [chosen,pick]=state([]),[month,move]=state(data.now.slice(0,7)+'-01');
+      const day=data.now.slice(0,10);
+      const late=t=>!closed(t)&&t.due&&t.due<day;
+      const due=t=>!closed(t)&&(t.due&&t.due<=day||t.follow&&t.follow.slice(0,10)<=day);
+      const projectOf=t=>t.project||'未分类';
+      const options=[...new Set(data.tasks.map(projectOf))];
+      const list=data.tasks.filter(t=>(!project||projectOf(t)===project)&&(!filter||(filter==='已逾期'?late(t):t.status===filter))&&
+        [t.id,t.title,t.owner,t.project,t.priority,t.step].join(' ').toLowerCase().includes(q.toLowerCase()))
+        .sort((a,b)=>String(a[sort]||'~').localeCompare(String(b[sort]||'~'))||b.id-a.id);
+      const active=list.filter(t=>!closed(t)),today=active.filter(due),delay=active.filter(late);
+      const dropdown=(label,value,values,fn)=>h('select',{'aria-label':label,value,onChange:e=>fn(e.target.value)},
+        h('option',{value:''},label),values.map(v=>h('option',{key:v},v)));
+      const priority=t=>h('b',{className:'rank '+(t.priority||'P2')},t.priority||'P2');
+      const badge=t=>h('span',{className:'td-tag '+(late(t)?'red':closed(t)?'green':t.status==='等反馈'?'amber':'')},late(t)?'逾期 · '+t.status:t.status);
+      const card=t=>h('button',{key:t.id,className:'workcard',onClick:()=>open(t),draggable:true,onDragStart:e=>e.dataTransfer.setData('application/x-taskdesk',String(t.id))},
+        h('div',{className:'td-flex'},priority(t),h('small',null,projectOf(t)+' · #'+t.id)),h('strong',null,t.title),
+        h('div',{className:'td-flex'},h('small',null,t.owner||'未分配'),h('small',{className:late(t)?'urgent':''},t.due?'截止 '+visibleDate(t.due,day):visibleDate(t.follow,day))));
+      const vacant=h('p',{className:'quiet'},'暂无符合条件的任务');
+      const update=(t,changes)=>commit({action:'save',task:{...t,...changes},id:t.id,rev:t.rev},'修改已保存');
+      const selected=list.filter(t=>chosen.includes(t.id));
+      function table(){
+        const cols=[['title','任务'],['priority','优先级'],['project','项目'],['owner','负责人'],['status','状态'],['follow','跟进'],['due','截止']];
+        return h('div',{className:'sheet'},
+          selected.length>0&&h('div',{className:'td-line'},'已选 '+selected.length,dropdown('批量改状态','',states,s=>s&&commit({action:'save',batch:selected.map(({id,rev})=>({id,rev})),status:s},'已批量更新',()=>pick([]))),btn('取消选择',()=>pick([]))),
+          h('table',null,h('thead',null,h('tr',null,h('th',null,h('input',{type:'checkbox','aria-label':'全选任务',checked:!!selected.length&&selected.length===Math.min(list.length,100),onChange:e=>pick(e.target.checked?list.slice(0,100).map(t=>t.id):[])})),cols.map(([k,l])=>h('th',{key:k},btn(l+(k===sort?' ↑':''),()=>order(k),'ghost'))))),
+            h('tbody',null,list.map(t=>h('tr',{key:t.id},
+              h('td',null,h('input',{type:'checkbox','aria-label':'选择 '+t.title,checked:chosen.includes(t.id),onChange:e=>pick(e.target.checked?[...chosen,t.id].slice(-100):chosen.filter(i=>i!==t.id))})),
+              h('td',null,h('button',{onClick:()=>open(t)},'#'+t.id+'  '+t.title)),
+              h('td',null,h('select',{'aria-label':'优先级',value:t.priority||'P2',className:'rank '+(t.priority||'P2'),onChange:e=>update(t,{priority:e.target.value})},['P0','P1','P2','P3'].map(v=>h('option',{key:v},v)))),
+              h('td',null,projectOf(t)),h('td',null,t.owner||'—'),
+              h('td',null,h('select',{'aria-label':'状态',value:t.status,onChange:e=>update(t,{status:e.target.value})},states.map(v=>h('option',{key:v},v)))),
+              h('td',null,visibleDate(t.follow,day)||'—'),h('td',{className:late(t)?'urgent':''},visibleDate(t.due,day)||'—'))))),!list.length&&vacant);
+      }
+      function calendar(){
+        const start=shift(month,-(new Date(month).getUTCDay()+6)%7);
+        const next=n=>move(shift(month,n).slice(0,7)+'-01');
+        return h('div',null,h('div',{className:'td-line'},btn('上月',()=>next(-1)),h('h2',null,month.slice(0,7)),btn('下月',()=>next(32)),btn('今天',()=>move(day.slice(0,7)+'-01'))),
+          h('div',{className:'cal'},[...'一二三四五六日'].map(d=>h('small',{key:d},'周'+d)),Array.from({length:42},(_,i)=>{
+            const d=shift(start,i);
+            return h('div',{key:d,className:d===day?'now':d.slice(0,7)!==month.slice(0,7)?'muted':''},d.slice(8),
+              list.filter(t=>t.due===d||t.follow?.startsWith(d)).map(t=>h('button',{key:t.id,title:t.title,onClick:()=>open(t),className:late(t)?'urgent':''},(t.due===d?'截止 ':'跟进 ')+t.title)));
+          })));
+      }
+      function timeline(){
+        const dates=active.map(t=>{const a=t.created?.slice(0,10)||day,b=t.due||t.follow?.slice(0,10)||a;return {t,a:a<b?a:b,b:b>a?b:a};});
+        if(!dates.length)return vacant;
+        const ends=dates.flatMap(x=>[x.a,x.b]).concat(day).sort(),lo=ends[0],hi=ends.at(-1);
+        const unit=86400000,span=(Date.parse(hi)-Date.parse(lo))/unit+1;
+        const at=d=>(Date.parse(d)-Date.parse(lo))/unit/span*100;
+        return h('div',{className:'schedule'},h('div',{className:'td-flex'},'创建至截止或跟进',lo+' — '+hi),dates.map(({t,a,b})=>
+          h('button',{key:t.id,onClick:()=>open(t)},h('span',null,t.title),h('div',null,h('i',{style:{left:at(a)+'%',width:(at(b)-at(a)+100/span)+'%',background:late(t)?'#c86a51':'var(--blue)'}}),h('em',{style:{left:at(day)+'%'}})),t.due||t.follow?.slice(0,10)||'未排期')));
+      }
+      const metrics=[['待确认',data.pending,'inbox'],['今日跟进',today,'focus'],['进行中',active.filter(t=>t.status==='进行中'),'进行中'],['等反馈',active.filter(t=>t.status==='等反馈'),'等反馈'],['已逾期',delay,'已逾期']];
+      return h('section',{className:'workspace'},
+        view==='工作台'?h(React.Fragment,null,
+          h('div',{className:'metrics'},metrics.map(([label,items,k])=>h('button',{key:k,onClick:()=>go(k)},label,h('b',{className:k==='已逾期'?'urgent':''},items.length)))),
+          h('div',{className:'overview'},h('section',null,h('h2',null,'优先处理'),(today.length?today:active).slice(0,8).map(t=>h('button',{className:'focusrow',key:t.id,onClick:()=>open(t)},priority(t),h('span',null,t.title,h('small',null,projectOf(t)+' · '+(t.owner||'未分配')+' · '+(t.due||t.follow||'待排期'))),badge(t))),!active.length&&vacant),
+            h('section',null,h('h2',null,'近 7 天完成'),h('div',{className:'bars'},Array.from({length:7},(_,i)=>{
+              const d=shift(day,i-6),n=list.filter(t=>t.status==='已完成'&&t.updated?.startsWith(d)).length;
+              return h('div',{key:d},n,h('i',{style:{height:Math.min(72,n*10+3)+'px'}}),d.slice(5).replace('-','/'));
+            })),h('h2',null,'近期截止'),active.filter(t=>t.due&&t.due>=day).sort((a,b)=>a.due.localeCompare(b.due)).slice(0,4).map(card),!active.some(t=>t.due>=day)&&vacant))):
+        h(React.Fragment,null,h('div',{className:'td-line filters'},h('input',{type:'search',placeholder:'搜索任务、项目或负责人',value:q,onChange:e=>search(e.target.value)}),dropdown('所有项目',project,options,setProject),dropdown('所有状态',filter,[...states,'已逾期'],setFilter),h('small',null,list.length+' 项')),
+          view==='列表'?table():view==='日历'?calendar():view==='时间轴'?timeline():
+          h('div',{className:'lanes'},states.map(s=>h('section',{key:s,onDragOver:e=>e.preventDefault(),onDrop:e=>{
+            e.preventDefault();const t=list.find(x=>x.id===Number(e.dataTransfer.getData('application/x-taskdesk')));if(t&&t.status!==s&&!busy)update(t,{status:s});
+          }},h('strong',null,s+' · '+list.filter(t=>t.status===s).length),list.filter(t=>t.status===s).map(card))))));
+    }
     function TaskPanel({call,theme}){
       const dark=React.useSyncExternalStore(theme.subscribe,theme.read,theme.read);
+      const [view,show]=state('工作台'),[preset,pre]=state('');
       const [data,setData]=state(null), [tab,selectTab]=state('inbox'), [query,search]=state('');
       const [id,select]=state(null),[draft,edit]=state(null),[checked,mark]=state([]);
       const [mode,setMode]=state('list'),[busy,lock]=state(false),[error,fail]=state(''),[notice,tell]=state('');
@@ -327,8 +448,8 @@ window.__ModuleLoader__.load({
         if(draft){ask({label:'放弃未保存的修改？',action:'放弃修改',go:()=>{reset();fn();}});return;}
         reset();fn();
       }
-      function switchTab(key){navigate(()=>{selectTab(key);select(null);search('');detail(false);});}
-      function create(){navigate(()=>{setMode('new');select(null);detail(true);});}
+      function switchTab(key){navigate(()=>{show('');selectTab(key);select(null);search('');detail(false);});}
+      function create(){navigate(()=>{show('');setMode('new');select(null);detail(true);});}
       function settings(){navigate(()=>setMode('settings'));}
       async function submit(payload,msg,after){
         if(running.current)return;
@@ -395,9 +516,9 @@ window.__ModuleLoader__.load({
       }
       function toggle(key){ask(null);mark(old=>old.includes(key)?old.filter(k=>k!==key):old.length<100?[...old,key]:old);}
       function selectAll(){ask(null);mark(checked.length===Math.min(rows.length,100)?[]:rows.slice(0,100).map(r=>r.id));}
-      const nav=h('nav',{className:'td-tabs','aria-label':'任务分类'},tabs.map(([key,label])=>
+      const nav=h(React.Fragment,null,h('div',{className:'vnav'},[...modes,'任务审核'].map(k=>btn(k,()=>navigate(()=>{show(k==='任务审核'?'':k);pre('');selectTab('inbox');search('');select(null);detail(false);}),k===(view||'任务审核')?'primary':'ghost',null,{key:k}))),!view&&h('nav',{className:'td-tabs','aria-label':'任务分类'},tabs.map(([key,label])=>
         h('button',{type:'button',key,onClick:()=>switchTab(key),'aria-pressed':key===tab&&!isNew},
-          icon(key,18),h('span',null,label),h('b',null,lists[key].length))));
+          icon(key,18),h('span',null,label),h('b',null,lists[key].length)))));
       function listItem(r){
         const t=r.task||r;
         const late=t.due&&t.due<day&&!closed(t);
@@ -434,15 +555,19 @@ window.__ModuleLoader__.load({
       function editor(){
         if(!task)return null;
         const raw=current?.task;
+        const linked=raw&&data.tasks.find(t=>t.id===current.match);
+        const merge=status=>ask({label:'将原句追加至 #'+linked.id+' 并设为「'+status+'」？',action:'确认更新',go:()=>submit({action:'save',link:current.id,id:linked.id,rev:linked.rev,task:{...linked,status,step:[linked.step,raw.title].filter(Boolean).join('\n')}},'已更新原任务',()=>{select(null);detail(false);})});
         return h('form',{className:'td-editor',onSubmit:e=>{e.preventDefault();persist();},
           onKeyDown:e=>{if((e.ctrlKey||e.metaKey)&&e.key==='Enter'){e.preventDefault();persist();}}},
           h('div',{className:'td-flex td-edhead'},h('div',{className:'td-line'},btn(null,()=>navigate(()=>detail(false)),'square narrow','back',{'aria-label':'返回列表'}),
             h('h2',null,isNew?'新建任务':pending?'审核候选':'任务详情')),
             h('small',null,isNew?'手动添加':pending?current.at:'#'+current.id+' · '+current.source)),
+          linked&&!draft&&!checked.length&&h('div',{className:'td-confirm'},h('strong',null,'可能关联 #'+linked.id+' '+linked.title),btn('追加进展',()=>merge(linked.status)),btn('更新并完成',()=>merge('已完成'))),
           raw&&h('details',{key:current.id,className:'td-quote'},h('summary',null,raw.source,'  /  ',current.reason,'　查看原句'),
             h('p',null,raw.title)),raw&&current.notes&&h('small',{className:'td-warn'},current.notes),
           h('fieldset',{disabled:busy||!!checked.length||!!changed},
             input('title','任务名称',{type:'textarea',required:true,rows:2,placeholder:'需要做什么？',autoFocus:isNew}),
+            h('div',{className:'td-pair'},input('project','所属项目',{placeholder:'未分类',maxLength:60}),h('label',{className:'td-field'},'优先级',h('select',{value:task.priority||'P2',onChange:e=>set('priority',e.target.value)},['P0','P1','P2','P3'].map(v=>h('option',{key:v},v))))),
             h('div',{className:'td-pair'},input('owner','负责人',{placeholder:'待分配'}),input('status','状态')),
             h('div',{className:'td-pair dates'},input('follow','下次跟进',{type:'datetime-local'}),input('due','截止日期',{type:'date'})),
             task.due&&task.follow.slice(0,10)>task.due&&h('small',{className:'td-warn'},'跟进时间晚于截止日期，请核对。'),
@@ -461,7 +586,10 @@ window.__ModuleLoader__.load({
         alert,!!data.invalid&&h('small',{className:'td-warn'},data.invalid+' 条候选文件异常，已跳过。'),
         confirm&&h('div',{className:'td-confirm',role:'alertdialog','aria-label':confirm.label},
           h('strong',null,confirm.label),btn('取消',()=>ask(null)),btn(confirm.action,confirm.go,'primary')),
-        h('div',{className:'td-split'+(mobile&&!empty?' show-detail':'')+(empty?' is-empty':'')},
+        view?h(Workspace,{key:view+preset,view,data,commit:submit,busy,preset,
+          open:t=>navigate(()=>{show('');selectTab(closed(t)?'done':'tasks');select(t.id);search('');detail(true);}),
+          go:k=>{if(k==='inbox'||k==='focus')switchTab(k);else{pre(k);show('列表');}}
+        }):h('div',{className:'td-split'+(mobile&&!empty?' show-detail':'')+(empty?' is-empty':'')},
           (query||!empty)&&list,empty?h(Empty,{tab,query,enabled:data.config.enabled,openSettings:settings,create}):editor()),
         notice&&h('div',{className:'td-toast',role:'status'},icon('done'),notice));
     }

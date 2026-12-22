@@ -40,6 +40,7 @@ function open(dir){
   const db=new DatabaseSync(path.join(dir,'tasks.sqlite3'));
   try {
     db.exec('PRAGMA busy_timeout=450;'+
+      'CREATE TABLE IF NOT EXISTS task_meta (task INTEGER PRIMARY KEY,project TEXT,priority TEXT);'+
       'CREATE TABLE IF NOT EXISTS tasks (id INTEGER PRIMARY KEY AUTOINCREMENT, title TEXT NOT NULL, owner TEXT, status TEXT, follow TEXT, due TEXT, step TEXT, source TEXT, created TEXT, updated TEXT, rev INTEGER NOT NULL);'+
       'CREATE TABLE IF NOT EXISTS events (seq INTEGER PRIMARY KEY, task INTEGER, snapshot TEXT NOT NULL);'+
       'CREATE INDEX IF NOT EXISTS events_by_id ON events (task);'+
@@ -47,7 +48,10 @@ function open(dir){
     return db;
   } catch(e) {db.close();throw e;}
 }
-function save(db,t,when,id,rev){
+const queryTasks="SELECT t.*,coalesce(m.project,'') project,coalesce(m.priority,'P2') priority FROM tasks t LEFT JOIN task_meta m ON m.task=t.id";
+function save(db,t,when,id,rev,meta={}){
+  const project=meta.project??'',priority=meta.priority||'P2';
+  check(typeof project==='string'&&project.length<=60&&!project.includes('\0')&&['P0','P1','P2','P3'].includes(priority),'请检查项目名称或优先级。');
   const values=keys.map(k=>t[k]);
   if(id!==undefined){
     check(Number.isSafeInteger(id)&&Number.isSafeInteger(rev));
@@ -58,7 +62,8 @@ function save(db,t,when,id,rev){
     check(!dupe,'已有同名任务 #'+dupe?.id+'，可修改名称或更新原任务。');
     id=db.prepare('INSERT INTO tasks(title,owner,status,follow,due,step,source,created,updated,rev) VALUES(?,?,?,?,?,?,?,?,?,1)').run(...values,when,when).lastInsertRowid;
   }
-  const row=db.prepare('SELECT * FROM tasks WHERE id=?').get(id);
+  db.prepare('INSERT OR REPLACE INTO task_meta VALUES(?,?,?)').run(id,project.trim(),priority);
+  const row=db.prepare(queryTasks+' WHERE t.id=?').get(id);
   db.prepare('INSERT INTO events(task,snapshot) VALUES(?,?)').run(id,JSON.stringify(row));
   return id;
 }
@@ -82,6 +87,20 @@ function cleanup(dir,id){
     fs.unlinkSync(path.join(dir,'pending',id+'.json'));
   }catch{/* A committed SQLite receipt is enough to reconcile on the next read. */}
 }
+// Ambiguous matches never change a task. Expose a suggestion for review only.
+function suggest(item,tasks){
+  const line=item.task.title;
+  const explicit=line.match(/#(\d+)\b/);
+  const tokens=s=>new Set((s.toLowerCase().match(/[a-z0-9]{3,}/g)||[])
+    .concat(Array.from(s.matchAll(/(?=([\u4e00-\u9fff]{2}))/g),m=>m[1]).filter(w=>!['今天','明天','已经','完成','确认','跟进','处理'].includes(w))));
+  if(!explicit&&!/进展|对话整理/.test(item.reason))return null;
+  const words=tokens(line);
+  const rank=tasks.filter(t=>states.indexOf(t.status)<3).map(t=>{
+    const score=explicit?(Number(explicit[1])===t.id?99:0):[...tokens(t.title+' '+t.project+' '+t.owner)].reduce((n,w)=>n+(words.has(w)?1:0),0);
+    return {id:t.id,score};
+  }).sort((a,b)=>b.score-a.score);
+  return rank[0]?.score>=2&&rank[0].score>(rank[1]?.score||0)?rank[0].id:null;
+}
 function snapshot(db,env){
   const {dir,config,stat,detectors}=env;
   const pending=[];
@@ -94,10 +113,12 @@ function snapshot(db,env){
     try {pending.push(pendingItem(dir,id));}catch{invalid++;}
   }
   const cfg=config();
+  const tasks=db.prepare(queryTasks+' ORDER BY t.updated DESC,t.id DESC').all();
+  for(const item of pending) item.match=suggest(item,tasks);
   return {
     now:localTime(new Date()),invalid,version:stat.version,checked:stat.checked,errors:stat.errors,
     pending:pending.sort((a,b)=>b.at.localeCompare(a.at)),
-    tasks:db.prepare('SELECT * FROM tasks ORDER BY updated DESC,id DESC').all(),
+    tasks,
     rules:detectors.map(({id,label})=>({id,label})),config:cfg,
   };
 }
@@ -129,9 +150,24 @@ function dispatch(env,p){
       db.exec('BEGIN IMMEDIATE');
       try {
         if(p.action==='save'){
+          if(p.batch){
+            check(Array.isArray(p.batch)&&p.batch.length>0&&p.batch.length<=100&&states.includes(p.status));
+            for(const entry of p.batch){
+              const old=db.prepare(queryTasks+' WHERE t.id=?').get(entry.id);
+              check(old,'任务已移除。');
+              save(db,validate({...old,status:p.status}),now,entry.id,entry.rev,old);
+            }
+          } else {
           check(object(p.task));
           const source=p.id===undefined?'任务台':db.prepare('SELECT source FROM tasks WHERE id=?').get(p.id)?.source;
-          save(db,validate({...p.task,source}),now,p.id,p.rev);
+          if(p.link){
+            pendingItem(env.dir,p.link);
+            check(Number.isSafeInteger(p.id)&&!db.prepare('SELECT 1 FROM reviewed WHERE key=?').get(p.link),'候选已处理。');
+            db.prepare('INSERT INTO reviewed VALUES (?,?,?)').run(p.link,p.id,now);
+            resolved.push(p.link);
+          }
+          save(db,validate({...p.task,source}),now,p.id,p.rev,p.task);
+          }
         }else{
           check(['accept','skip'].includes(p.decision)&&Array.isArray(p.ids)&&p.ids.length>0&&p.ids.length<=100,'每次请选择 1 至 100 条候选。');
           check(!p.task||(p.ids.length===1&&p.decision==='accept'));
@@ -141,7 +177,7 @@ function dispatch(env,p){
             const item=pendingItem(env.dir,id);
             const t=p.task?validate({...p.task,source:item.task.source}):item.task;
             check(states.indexOf(t.status)<3,'确认时请选择未结状态。');
-            const result=p.decision==='accept'?save(db,t,now):0;
+            const result=p.decision==='accept'?save(db,t,now,undefined,undefined,p.task):0;
             db.prepare('INSERT INTO reviewed VALUES (?,?,?)').run(id,result,now);
             resolved.push(id);
           }

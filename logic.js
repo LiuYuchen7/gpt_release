@@ -110,10 +110,11 @@ export function extract(text,role,ref,config,registry=detectors,onError=()=>{}){
   const out=new Map();
   for(const line of ready.split(/[\n；;。]+/u)){
     let original=line.trim().replace(/^\d+[.、)]\s*/u,'');
-    if(!eligible(original,role))continue;
+    const update=config.track===true&&role==='user'&&original.length<=300&&!/[?？]|(?:示例|假设|不要记录|不用|取消跟进)/.test(original)&&/(?:已(?:经)?(?:收到|修复|解决|发来|回传|完成|修改|提交)|测试通过|回归通过|发过来了|初步判断|进展[：:]|#\d+.*(?:通过|完成|进展|已))/.test(original);
+    if(!eligible(original,role)&&!update)continue;
     const item=original.replace(/^[-*]\s*(?:\[ \]\s*)?/u,'').replace(/^(待办|行动项)[：:]\s*/u,'').trim();
     if(!item||/^\[[xX]\]/.test(item))continue;
-    const hints=[];
+    const hints=update?['进展建议']:[];
     const context=Object.freeze({text:original,role,words:Object.freeze([...(config.words||[])])});
     for(const plugin of registry){
       if(config[plugin.id]===false)continue;

@@ -1,6 +1,6 @@
 {
   "name": "dsh-taskdesk",
-  "version": "1.2.1",
+  "version": "2.0.0",
   "private": true,
   "description": "在 DSH 侧栏审核对话待办，设置负责人、跟进时间和截止日期。任务保存在本机。",
   "type": "module",
