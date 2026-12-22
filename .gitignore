@@ -1,0 +1,29 @@
+# Never commit task data, captures, or local preferences.
+data/
+.taskdesk-dsh/
+pending/
+seen/
+*.sqlite*
+*.db
+*.db-*
+capture.json
+plugin-status.json
+*.csv
+*.log
+*.tmp
+*.tgz
+.env
+.env.*
+*.pem
+*.key
+*.pfx
+__pycache__/
+*.py[cod]
+node_modules/
+.venv/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+~$*
+TaskDesk 插件 */
