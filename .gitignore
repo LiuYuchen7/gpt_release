@@ -12,7 +12,7 @@ plugin-status.json
 *.log
 *.tmp
 *.tgz
-!dist/dsh-taskdesk-1.2.0.tgz
+!dist/dsh-taskdesk-1.2.1.tgz
 .env
 .env.*
 *.pem
@@ -28,3 +28,5 @@ node_modules/
 Thumbs.db
 ~$*
 TaskDesk 插件 */
+
+!dist/dsh-taskdesk-1.2.0.tgz

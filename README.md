@@ -1,12 +1,12 @@
 # TaskDesk for DeepSeek Harness
 
-**1.2.0 · DSH 内置界面**　在 DeepSeek Harness 左侧打开「任务台」，即可审核新对话里识别出的待办。侧栏数字显示未处理的候选数量。审核和任务管理都在 DSH 内完成，无需单独启动 Python 看板。
+**1.2.1 · DSH 内置界面**　在 DeepSeek Harness 左侧打开「任务台」，即可审核新对话里识别出的待办。侧栏数字显示未处理的候选数量。审核和任务管理都在 DSH 内完成，无需单独启动 Python 看板。
 
 例如在 DSH 里说“明天上午十点找小王要测试日志，周五前交付”。看板会建议把小王列为负责人，明天 10:00 跟进，周五截止。
 
 ## 直接在 DSH 安装
 
-1. 在 DSH 侧栏打开「插件」→「添加插件」。在安装框粘贴 `github:LiuYuchen7/gpt_release`，选择安装并启用。也可以[下载 1.2.0 插件包](https://raw.githubusercontent.com/LiuYuchen7/gpt_release/main/dist/dsh-taskdesk-1.2.0.tgz)，将文件保存在工作电脑上，粘贴本地文件的绝对路径，无需解压。
+1. 在 DSH 侧栏打开「插件」→「添加插件」。在安装框粘贴 `github:LiuYuchen7/gpt_release`，选择安装并启用。也可以[下载 1.2.1 插件包](https://raw.githubusercontent.com/LiuYuchen7/gpt_release/main/dist/dsh-taskdesk-1.2.1.tgz)，将文件保存在工作电脑上，粘贴本地文件的绝对路径，无需解压。
 2. 重启 DSH，单击左侧「任务台」。若入口被折叠，可在「更多」里找，或前往插件详情选择「打开任务台」。
 3. 在 DSH 中单独发送「明天上午十点找小王要测试日志，周五前交付」。打开「待确认」，检查下次跟进和截止日期，点「确认入库」或「忽略」。单条编辑支持 Ctrl + Enter。批量操作按原始内容处理。
 

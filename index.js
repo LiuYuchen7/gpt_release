@@ -14,7 +14,7 @@ const seen=path.join(dir,'seen');
 const configFile=path.join(dir,'capture.json');
 const statusFile=path.join(dir,'plugin-status.json');
 const valid=/^[0-9a-f]{64}\.json$/;
-const stat={version:'1.2.0',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
+const stat={version:'1.2.1',loaded:localTime(new Date()),checked:0,proposed:0,errors:0,warning:''};
 
 function write(file,payload){
   const tmp=path.join(path.dirname(file),randomUUID()+'.tmp');

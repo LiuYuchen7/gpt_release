@@ -1,7 +1,7 @@
 // Browser half of the DSH bundle. React and the authenticated transport come from DSH.
-window.__ModuleLoader__.load({
-  id: 'dsh-taskdesk',
-  meta() { return {stylesheets:{'taskdesk.css':{text:()=>`
+(function(){
+const css=makeStyles();
+function makeStyles(){return `
 .td-root{
  --ink:#182437;--sub:#607086;--line:#dfe5ee;--soft:#f5f7fb;--surface:#fff;--tint:#edf3ff;
  --blue:#2457d4;--accent:#2457d4;--ok:#118065;--warning:#99520d;--bad:#bb3548;
@@ -146,7 +146,75 @@ window.__ModuleLoader__.load({
 :root[data-ds-theme=dark] .td-root,.td-root[data-dark=true]{
  color-scheme:dark;--surface:#1b2028;--soft:#141921;--line:#343d4d;--ink:#eef2f9;--sub:#a2b1c5;--blue:#96b8ff;
  --tint:#1d3051;--ok:#73d7ba;--bad:#ff939d;--warning:#f4bf78}
-`}}}; },
+
+/* Ink and jade workspace */
+.td-root{--blue:#116b5d;--accent:#116b5d;--ink:#162f2b;--sub:#617671;--soft:#f4f7f5;--line:#dfe7e3;--tint:#e4f3ed;
+ background:var(--soft);padding:clamp(10px,2%,25px);gap:0;font-family:"Inter","PingFang SC","Microsoft YaHei UI",sans-serif}
+.td-root[data-dark=true]{--surface:#172824;--soft:#101e1c;--line:#314a44;--ink:#ecf6f0;--sub:#a5bdb7;--blue:#83d8bf;--tint:#1d4037}
+.td-root .td-top{background:linear-gradient(110deg,#102f2e,#174c43 58%,#103331);color:white;position:relative;
+ overflow:hidden;border-radius:16px;min-height:94px;flex:none;padding:17px 24px;isolation:isolate}
+.td-root .td-landscape{position:absolute;inset:0;width:100%;height:100%;z-index:-1;pointer-events:none}
+.td-root .td-eyebrow{display:block;font:600 10px/1.5 "Segoe UI",sans-serif;color:#acdccb;letter-spacing:2.4px;margin-bottom:4px}
+.td-root h1{font-size:25px;letter-spacing:1px}
+.td-root .td-live{color:#ccf5df;font-size:11px;background:#0e302c66;padding:3px 9px;border:1px solid #bff5de38;border-radius:20px;align-self:end}
+.td-root .td-live.off{color:#f3cf95}
+.td-root .td-top .td-btn{border-color:#ffffff36;background:#163c36ba;color:#fff}
+.td-root .td-top .td-btn.primary{background:#d9f5ca;color:#153f34;font-weight:650;padding-inline:16px}
+.td-root .td-btn.primary:not(:disabled):hover{background:#0a5146;color:white}
+.td-root .td-top .td-btn:not(:disabled):hover{background:white;color:#124035}
+.td-root .td-tabs{display:flex;gap:clamp(10px,3cqw,38px);margin:8px 4px 15px;border-bottom:1px solid var(--line)}
+.td-root .td-tabs button,.td-root .td-tabs button[aria-pressed=true]{padding:0 3px;min-height:48px;gap:8px;background:none;border:none;border-radius:0}
+.td-root .td-tabs button[aria-pressed=true]{box-shadow:inset 0 -3px var(--blue);font-weight:700}
+.td-root .td-tabs button:hover{color:var(--blue)}
+.td-root .td-tabs b{font:600 12px/21px "Segoe UI",sans-serif;min-width:22px;padding:0 6px;background:var(--line);color:var(--sub);border-radius:7px}
+.td-root .td-tabs button[aria-pressed=true] b{background:var(--accent);color:#fff}
+.td-root .td-split{border:none;border-radius:0;gap:16px;grid-template-columns:minmax(274px,40%) minmax(0,1fr);min-height:450px}
+.td-root .td-list,.td-root .td-editor,.td-root .td-empty,.td-root .td-settings{background:var(--surface);border:1px solid var(--line);border-radius:15px;box-shadow:0 3px 10px #19353205}
+.td-root .td-settings{padding:22px}
+.td-root .td-list{padding:16px 0 0;gap:8px;overflow:hidden}
+.td-root .td-search{margin:0 16px;background:var(--soft);border-color:transparent}
+.td-root .td-batch{padding:0 18px}
+.td-root .td-rows{gap:0;padding:0 0 12px}
+.td-root .td-row,.td-root .td-row:hover,.td-root .td-row.active{border:0;border-top:1px solid var(--line);border-radius:0;padding:16px 18px;gap:12px}
+.td-root .td-row:not(.active):hover{background:var(--soft)}
+.td-root .td-row.active{box-shadow:inset 3px 0 var(--blue)}
+.td-root .td-row.active .td-itemtitle{color:var(--blue)}
+.td-root .td-meta{margin-top:10px}
+.td-root .td-tag{border-radius:6px;font-size:12px}
+.td-root .td-editor{gap:16px;padding:21px clamp(16px,2.4cqw,30px) 0}
+.td-root .td-edhead h2{font-size:18px}
+.td-root .td-edhead small{font-variant-numeric:tabular-nums}
+.td-root .td-quote{background:none;padding:0;color:var(--sub)}
+.td-root .td-quote p{border-left:2px solid var(--line);padding-left:10px}
+.td-root .td-quote summary{cursor:pointer;color:var(--blue);font-size:12px;line-height:22px}
+.td-root .td-field{gap:7px;color:var(--sub);font-size:12px;font-weight:550}
+.td-root fieldset{gap:17px}
+.td-root .td-field input,.td-root .td-field select,.td-root .td-field textarea{height:41px;padding:8px 11px;border-radius:9px;background:var(--soft);border-color:transparent}
+.td-root .td-field textarea{height:auto}
+.td-root fieldset>.td-field:first-child textarea{font-weight:600;font-size:17px;letter-spacing:.1px;line-height:1.6;background:transparent;border:1px solid var(--line)}
+.td-root .td-foot{padding:15px 0;flex-wrap:wrap}
+.td-root .td-foot .primary{height:39px;padding-inline:20px;box-shadow:0 3px 6px #10594d17}
+.td-root .td-empty{background:radial-gradient(ellipse at 50% 0%,var(--tint),var(--surface) 68%)}
+.td-count{background:#116b5d}
+@container td (max-width:680px){
+ .td-root .td-top{min-height:76px;padding:12px 14px}
+ .td-root .td-tabs{justify-content:space-between;gap:2px}
+ .td-root .td-tabs button,.td-root .td-tabs button[aria-pressed=true]{gap:4px;font-size:12px;padding:0 2px}
+ .td-root .td-editor{padding:14px 16px 0}
+ .td-root .td-landscape{opacity:.45}
+ .td-root .td-settings{padding:12px}
+}
+@container td (max-width:465px){
+ .td-root .td-tabs button,.td-root .td-tabs button[aria-pressed=true]{padding:6px 2px}
+ .td-root .td-top .td-btn.primary{padding:0 8px}
+ .td-root .td-eyebrow{font-size:9px;letter-spacing:1px}
+ .td-root .td-row{padding:13px}
+ .td-root .td-foot .primary{padding:0 12px}
+}
+`;}
+window.__ModuleLoader__.load({
+  id: 'dsh-taskdesk',
+  meta(){return {stylesheets:{'taskdesk.css':{text:()=>css}}};},
   factory(require) {
     const React=require('react');
     const {createElement:h,useState:state,useEffect:effect,useRef:ref}=React;
@@ -273,14 +341,20 @@ window.__ModuleLoader__.load({
       }
       function header(){
         return h('header',{className:'td-flex td-top'},
-          h('div',{className:'td-line'},h('span',{className:'td-brand'},icon('logo',22)),h('h1',null,'任务台'),
+          h('svg',{className:'td-landscape',viewBox:'0 0 1000 100',preserveAspectRatio:'xMidYMid slice','aria-hidden':true},
+            h('circle',{cx:522,cy:42,r:19,fill:'#f8d995'}),
+            h('path',{d:'M100 108L320 65 372 76 452 38 495 60 533 50 565 66 626 34 730 81 840 50 960 108Z',fill:'#498173'}),
+            h('path',{d:'M80 112L308 83 380 54 477 84 554 60 605 69 694 35 755 53 955 112Z',fill:'#286457'}),
+            h('path',{d:'M150 105L328 70 429 97 494 83 552 92 688 58 771 77 866 57 1000 103Z',fill:'#123e38'}),
+            h('path',{d:'M375 32q5 -1 8 4q1 -5 7 -7 M399 22q4 0 6 3q2 -4 6 -5',stroke:'#d6e8ca',fill:'none',strokeWidth:1.6})),
+          h('div',{className:'td-line'},h('div',null,h('span',{className:'td-eyebrow'},'TASKDESK'),h('h1',null,'任务台')),
             data&&h('span',{className:'td-live'+(data.config.enabled?'':' off')},data.config.enabled?'识别中':'已暂停')),
           h('div',{className:'td-line'},btn(null,()=>reload(),'square','refresh',{'aria-label':'刷新',title:'刷新',disabled:busy}),
             btn(h('span',{className:'wide'},'识别设置'),settings,'','options',{'aria-label':'识别设置',disabled:busy||!data}),
-            btn('新建',create,'primary','plus',{disabled:busy||!data})));
+            btn('新建任务',create,'primary','plus',{disabled:busy||!data})));
       }
       const alert=error&&h('div',{role:'alert',className:'td-error'},error,btn('重新载入',()=>{navigate(()=>{select(null);reload();});},'ghost'));
-      if(!data||mode==='settings')return h('div',{className:'td-root','data-dark':dark,ref:panel},!data?
+      if(!data||mode==='settings')return h('div',{className:'td-root','data-dark':dark,ref:panel},h('style',null,css),!data?
         h(React.Fragment,null,header(),alert||h('div',{className:'td-empty'},'正在读取任务…')):
         h(Settings,{data,save:p=>submit(p,'识别设置已保存'),cancel:()=>{if(!busy)reset();},busy,error}));
 
@@ -365,8 +439,8 @@ window.__ModuleLoader__.load({
           h('div',{className:'td-flex td-edhead'},h('div',{className:'td-line'},btn(null,()=>navigate(()=>detail(false)),'square narrow','back',{'aria-label':'返回列表'}),
             h('h2',null,isNew?'新建任务':pending?'审核候选':'任务详情')),
             h('small',null,isNew?'手动添加':pending?current.at:'#'+current.id+' · '+current.source)),
-          raw&&h('div',{className:'td-quote'},h('div',{className:'td-line'},icon('chat',15),raw.source,' · ',current.reason),
-            h('p',null,raw.title),current.notes&&h('small',null,current.notes)),
+          raw&&h('details',{key:current.id,className:'td-quote'},h('summary',null,raw.source,'  /  ',current.reason,'　查看原句'),
+            h('p',null,raw.title)),raw&&current.notes&&h('small',{className:'td-warn'},current.notes),
           h('fieldset',{disabled:busy||!!checked.length||!!changed},
             input('title','任务名称',{type:'textarea',required:true,rows:2,placeholder:'需要做什么？',autoFocus:isNew}),
             h('div',{className:'td-pair'},input('owner','负责人',{placeholder:'待分配'}),input('status','状态')),
@@ -383,7 +457,7 @@ window.__ModuleLoader__.load({
             btn(pending?'确认入库':isNew?'创建任务':'保存修改',null,'primary','tick',{type:'submit',disabled:busy||(!draft&&!pending&&!isNew),title:'Ctrl + Enter'})));
       }
       const empty=!task&&!isNew;
-      return h('div',{className:'td-root','data-dark':dark,ref:panel},header(),nav,
+      return h('div',{className:'td-root','data-dark':dark,ref:panel},h('style',null,css),header(),nav,
         alert,!!data.invalid&&h('small',{className:'td-warn'},data.invalid+' 条候选文件异常，已跳过。'),
         confirm&&h('div',{className:'td-confirm',role:'alertdialog','aria-label':confirm.label},
           h('strong',null,confirm.label),btn('取消',()=>ask(null)),btn(confirm.action,confirm.go,'primary')),
@@ -441,3 +515,5 @@ window.__ModuleLoader__.load({
     };
   },
 });
+
+})();
