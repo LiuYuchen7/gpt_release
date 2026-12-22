@@ -1,0 +1,22 @@
+{
+  "name": "dsh-taskdesk",
+  "version": "1.1.0",
+  "private": true,
+  "description": "从 DSH 新对话中提取工作待办，保存在本机等待确认。",
+  "type": "module",
+  "main": "./index.js",
+  "files": [
+    "index.js",
+    "logic.js",
+    "plugins",
+    "cordis.patch.yml"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "scripts": {
+    "test": "python -X utf8 -B verify.py"
+  }
+}
